@@ -39,3 +39,19 @@ The 1998-05 point on the monthly line is a partial month (last order 1998-05-06)
 
 ## Validation status
 Opened and refreshed in Power BI Desktop with the cards and charts loading; Year + Category slicers filtered the cards and charts as expected (1996 + Confections: 56 orders, 1,357 units, revenue 29,685.55, matching the calculation above). Not tested: Service publishing, refresh schedules, row-level security.
+
+## What the data shows
+Computed by `scripts/validate_model.py` from the CSVs (not read off the Power BI report):
+- Beverages is the largest category at 267,868.18 (21.2% of revenue).
+- USA is the largest country at 245,584.61 (19.4%); the top three countries together are 47.7% of revenue.
+- The top product is Côte de Blaye at 141,396.73, then Thüringer Rostbratwurst (80,368.67) and Raclette Courdavault (71,155.70).
+- The average discount is 6.55% of gross (the `Avg Discount %` measure).
+- 1998 covers only January to early May, so its total is not comparable with 1997.
+
+## Reproduce and check
+```bash
+pip install -r requirements.txt
+python scripts/validate_model.py   # recompute KPIs, integrity checks, findings
+pytest                              # fails if a README number stops matching the data
+```
+The tests also confirm there are no orphan keys between the fact and dimension tables and that every order date exists in the calendar table. They check the CSVs, not the Power BI file itself: the report visuals were verified manually (see Validation status).
